@@ -31,7 +31,7 @@ class ReplacerTest extends SapphireTest
 
         foreach ($test_cases as $test => $expected) {
             $result = $replacer->replace($test);
-            $count = self::countPopups($result);
+            $count = $this->countPopups($result);
             $this->assertSame($expected, $count, $result);
         }
     }
@@ -62,12 +62,12 @@ class ReplacerTest extends SapphireTest
 
         foreach ($test_cases as $test => $expected) {
             $result = $replacer->replace($test);
-            $count = self::countPopups($result);
+            $count = $this->countPopups($result);
             $this->assertSame($expected, $count, $result);
         }
     }
 
-    private static function countPopups($html): int
+    private function countPopups($html): int
     {
         return substr_count($html, 'glossary-button-and-annotation-holder');
     }

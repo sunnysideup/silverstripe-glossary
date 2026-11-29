@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Glossary\Model;
 
+use Sunnysideup\Glossary\Admin\CMSAdmin;
 use Page;
 use SilverStripe\Admin\CMSMenu;
 use SilverStripe\CMS\Model\SiteTree;
@@ -173,10 +174,10 @@ class Term extends DataObject
                 $value = $this->{$field};
                 if (!$value) {
                     $fieldWithoutID = $field;
-                    if ('ID' === substr($fieldWithoutID, -2)) {
+                    if (str_ends_with($fieldWithoutID, 'ID')) {
                         $fieldWithoutID = substr($fieldWithoutID, 0, -2);
                     }
-                    $myName = isset($fieldLabels[$fieldWithoutID]) ? $fieldLabels[$fieldWithoutID] : $fieldWithoutID;
+                    $myName = $fieldLabels[$fieldWithoutID] ?? $fieldWithoutID;
                     $result->addError(
                         _t(
                             self::class . '.' . $field . '_REQUIRED',
@@ -237,21 +238,7 @@ class Term extends DataObject
 
     public function fieldLabelsRight($includerelations = true)
     {
-        $labels = [];
-        $labels['Title'] = _t(self::class . '.Title_RightLabel', 'The word or phrase to be annotated.');
-        $labels['ExplanationShort'] = _t(self::class . '.ExplanationShort_RightLabel', 'Short Description of the Title.');
-        $labels['ExplanationFull'] = _t(self::class . '.ExplanationFull_RightLabel', 'Full description of the Title.');
-        $labels['Synonyms'] = _t(self::class . '.Synonyms_RightLabel', 'e.g. kiwi and antipodean could be synonyms for New Zealander.');
-        $labels['IgnoreAfter'] = _t(self::class . '.IgnoreAfter_RightLabel', 'If this terms comes after [terms entered above] then do not annotate it. Separate entries with a new line. Example: enter "<em>Ministry of</em>" above when you do not want to annotate "<em>Ministry of Food</em>" but you do want to annotate the current term <em>"Food"</em>.');
-        $labels['IgnoreBefore'] = _t(self::class . '.IgnoreBefore_RightLabel', 'If this terms is immediately before [terms entered above] then do not annotate it. . Separate entries with a new line. Example: enter <em>"Builder"</em> here when you do not want to annotate "<em>Boat Builder</em>" but would like to annotate "<em>Boat</em>" by itself.');
-        $labels['IsCaseSensitive'] = _t(self::class . '.IsCaseSensitive_RightLabel', 'Only annotate if case matches?');
-        $labels['DoNotAnnotateOn'] = _t(self::class . '.DoNotAnnotateOn_RightLabel', 'You can select pages on which this term should not be annotated.');
-        $labels['OnlyAnnotateOn'] = _t(self::class . '.OnlyAnnotateOn_RightLabel', 'You can select specific pages on which this annotation should take place.');
-        $labels['Archived'] = _t(self::class . '.Archived_RightLabel', 'No longer in use. The reason you can archive it here is so you can record that a term is no longer in use rather than just removing it (with the risk of it being added again). ');
-        $labels['DoNotAnnotate'] = _t(self::class . '.DoNotAnnotate_RightLabel', 'Show in glossary, but do not use for annotate in other pages.');
-        $labels['ListOfSynonyms'] = _t(self::class . '.ListOfSynonyms_RightLabel', 'Similar words that should also be annotated.');
-
-        return $labels;
+        return ['Title' => _t(self::class . '.Title_RightLabel', 'The word or phrase to be annotated.'), 'ExplanationShort' => _t(self::class . '.ExplanationShort_RightLabel', 'Short Description of the Title.'), 'ExplanationFull' => _t(self::class . '.ExplanationFull_RightLabel', 'Full description of the Title.'), 'Synonyms' => _t(self::class . '.Synonyms_RightLabel', 'e.g. kiwi and antipodean could be synonyms for New Zealander.'), 'IgnoreAfter' => _t(self::class . '.IgnoreAfter_RightLabel', 'If this terms comes after [terms entered above] then do not annotate it. Separate entries with a new line. Example: enter "<em>Ministry of</em>" above when you do not want to annotate "<em>Ministry of Food</em>" but you do want to annotate the current term <em>"Food"</em>.'), 'IgnoreBefore' => _t(self::class . '.IgnoreBefore_RightLabel', 'If this terms is immediately before [terms entered above] then do not annotate it. . Separate entries with a new line. Example: enter <em>"Builder"</em> here when you do not want to annotate "<em>Boat Builder</em>" but would like to annotate "<em>Boat</em>" by itself.'), 'IsCaseSensitive' => _t(self::class . '.IsCaseSensitive_RightLabel', 'Only annotate if case matches?'), 'DoNotAnnotateOn' => _t(self::class . '.DoNotAnnotateOn_RightLabel', 'You can select pages on which this term should not be annotated.'), 'OnlyAnnotateOn' => _t(self::class . '.OnlyAnnotateOn_RightLabel', 'You can select specific pages on which this annotation should take place.'), 'Archived' => _t(self::class . '.Archived_RightLabel', 'No longer in use. The reason you can archive it here is so you can record that a term is no longer in use rather than just removing it (with the risk of it being added again). '), 'DoNotAnnotate' => _t(self::class . '.DoNotAnnotate_RightLabel', 'Show in glossary, but do not use for annotate in other pages.'), 'ListOfSynonyms' => _t(self::class . '.ListOfSynonyms_RightLabel', 'Similar words that should also be annotated.')];
     }
 
     public function CMSEditLink()
@@ -379,7 +366,7 @@ class Term extends DataObject
      */
     public function getLink(?GlossaryPage $alternativeGlossaryPage = null)
     {
-        $page = $alternativeGlossaryPage ?: DataObject::get_one(GlossaryPage::class);
+        $page = $alternativeGlossaryPage ?: GlossaryPage::get()->setUseCache(true)->first();
 
         if ($page) {
             return $page->LinkToTitle($this);
@@ -426,14 +413,12 @@ class Term extends DataObject
      */
     public static function link_glossary_terms(string $html, ?SiteTree $page = null): string
     {
-        if (null === self::$_glossary_cache) {
-            self::$_glossary_cache = self::get()->filter(
-                [
-                    'Archived' => 0,
-                    'DoNotAnnotate' => 0,
-                ]
-            );
-        }
+        self::$_glossary_cache ??= self::get()->filter(
+            [
+                'Archived' => 0,
+                'DoNotAnnotate' => 0,
+            ]
+        );
         foreach (self::$_glossary_cache as $term) {
             $html = $term->linkGlossaryTermsWorker($html, $page);
         }
@@ -454,7 +439,7 @@ class Term extends DataObject
 
     protected function modelAdminSingleton()
     {
-        return Injector::inst()->get('Sunnysideup\\Glossary\\Admin\\CMSAdmin');
+        return Injector::inst()->get(CMSAdmin::class);
     }
 
     protected function classNameForCMS(): string
@@ -501,7 +486,7 @@ class Term extends DataObject
         $html = (string) $html;
         $allowed = $this->isAnnotationEnabled($page->ID ?? 0);
         $alternativeGlossaryPage = null;
-        if ($page && $page->hasMethod('getAlternativeGlossaryPage')) {
+        if ($page instanceof SiteTree && $page->hasMethod('getAlternativeGlossaryPage')) {
             $alternativeGlossaryPage = $page->getAlternativeGlossaryPage();
         }
         if ($allowed) {
@@ -512,8 +497,8 @@ class Term extends DataObject
                     ->addArrayDataValue('Link', $this->getLink($alternativeGlossaryPage))
                     ->addArrayDataValue('ExplanationShort', $this->ExplanationShort)
                     ->addSynonyms($this->getArrayOfSynonyms())
-                    ->addIgnoreBefores(self::list_to_array($this->IgnoreBefore))
-                    ->addIgnoreAfters(self::list_to_array($this->IgnoreAfter))
+                    ->addIgnoreBefores($this->list_to_array($this->IgnoreBefore))
+                    ->addIgnoreAfters($this->list_to_array($this->IgnoreAfter))
                     ->caseSensitive($this->IsCaseSensitive)
                     ->addPage($page)
                     ->build();
@@ -530,10 +515,10 @@ class Term extends DataObject
      *
      * @param string $string
      */
-    private static function list_to_array($string): array
+    private function list_to_array($string): array
     {
         if ($string) {
-            return array_map('trim', explode("\n", $string));
+            return array_map(trim(...), explode("\n", $string));
         }
 
         return [];

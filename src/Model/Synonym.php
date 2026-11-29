@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Glossary\Model;
 
+use Sunnysideup\Glossary\Admin\CMSAdmin;
 use SilverStripe\Admin\CMSMenu;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Validation\ValidationResult;
@@ -109,10 +110,10 @@ class Synonym extends DataObject
                 $value = $this->{$field};
                 if (! $value) {
                     $fieldWithoutID = $field;
-                    if ('ID' === substr($fieldWithoutID, -2)) {
+                    if (str_ends_with($fieldWithoutID, 'ID')) {
                         $fieldWithoutID = substr($fieldWithoutID, 0, -2);
                     }
-                    $myName = isset($fieldLabels[$fieldWithoutID]) ? $fieldLabels[$fieldWithoutID] : $fieldWithoutID;
+                    $myName = $fieldLabels[$fieldWithoutID] ?? $fieldWithoutID;
                     $result->addError(
                         _t(
                             self::class . '.' . $field . '_REQUIRED',
@@ -175,11 +176,7 @@ class Synonym extends DataObject
 
     public function fieldLabelsRight($includerelations = true)
     {
-        $labels = [];
-        $labels['Title'] = _t(self::class . '.Title_RightLabel', 'Another phrase that will be annotated just like its parent term.');
-        $labels['ParentTerm'] = _t(self::class . '.ParentTerm_RightLabel', 'Acts just like ...');
-
-        return $labels;
+        return ['Title' => _t(self::class . '.Title_RightLabel', 'Another phrase that will be annotated just like its parent term.'), 'ParentTerm' => _t(self::class . '.ParentTerm_RightLabel', 'Acts just like ...')];
     }
 
     public function CMSEditLink()
@@ -221,7 +218,7 @@ class Synonym extends DataObject
 
     protected function modelAdminSingleton()
     {
-        return Injector::inst()->get('Sunnysideup\\Glossary\\Admin\\CMSAdmin');
+        return Injector::inst()->get(CMSAdmin::class);
     }
 
     protected function classNameForCMS()

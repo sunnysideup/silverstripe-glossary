@@ -56,16 +56,14 @@ class DBHTMLTextExtension extends Extension
                         // Disable the annotation by replacing a term with annotation with a plain text term
                         if (in_array(strtolower($term), static::$exceptionList)) {
                             return $element->replaceWith($term);
-                        } else {
-                            static::$exceptionList[] = strtolower($term);
                         }
+                        static::$exceptionList[] = strtolower($term);
                     } else {
                         // Disable the annotation by replacing a term with annotation with a plain text term
-                        if (in_array(strtolower($term), $exceptionList)) {
+                        if (in_array(strtolower($term), $exceptionList, true)) {
                             return $element->replaceWith($term);
-                        } else {
-                            $exceptionList[] = strtolower($term);
                         }
+                        $exceptionList[] = strtolower($term);
                     }
                 }
             );
