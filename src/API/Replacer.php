@@ -2,10 +2,11 @@
 
 namespace Sunnysideup\Glossary\API;
 
+use SilverStripe\Model\ArrayData;
+use DOMText;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
-use SilverStripe\View\ArrayData;
 use DOMDocument;
 use DOMXPath;
 use SilverStripe\CMS\Model\SiteTree;
@@ -21,8 +22,6 @@ class Replacer
      */
     private $pattern;
 
-    private $dataList;
-
     /**
      * Constructor. Use the builder class instead.
      *
@@ -30,21 +29,21 @@ class Replacer
      */
     public function __construct(
         string $term,
-        $dataList,
+        private $dataList,
         array $synonymList,
         array $ignoreBeforeList,
         array $ignoreAfterList,
         bool $isCaseSensitive,
         ?SiteTree $page = null
     ) {
-        $termsAll = self::escape_str($term);
+        $termsAll = $this->escape_str($term);
 
         // add synonyms
-        $termsAll .= self::join_array_as_regexp('|', $synonymList, '');
+        $termsAll .= $this->join_array_as_regexp('|', $synonymList, '');
 
         // add ignore lists
-        $negLookBehind = self::join_array_as_regexp('(?<!', $ignoreAfterList, '\s)', true);
-        $negLookAhead = self::join_array_as_regexp('(?!\s', $ignoreBeforeList, ')', true);
+        $negLookBehind = $this->join_array_as_regexp('(?<!', $ignoreAfterList, '\s)', true);
+        $negLookAhead = $this->join_array_as_regexp('(?!\s', $ignoreBeforeList, ')', true);
 
         // add options
         $options = '';
@@ -55,9 +54,6 @@ class Replacer
 
         // create a pattern string by combining a word boundary, negative look behind, terms, negative look ahead and options
         $this->pattern = '/\b' . $negLookBehind . '(' . $termsAll . ')' . $negLookAhead . '\b/u' . $options;
-
-        // clone a data list for later use
-        $this->dataList = $dataList;
     }
 
     /**
@@ -93,7 +89,7 @@ class Replacer
         // 3) Replace eligible text nodes with annotated fragments
         // Convert NodeList to array first because we’ll mutate the DOM
         foreach (iterator_to_array($nodes) as $node) {
-            /** @var \DOMText $node */
+            /** @var DOMText $node */
             $original = $node->nodeValue;
             // Quick check: if no term present, skip fast
             if (!preg_match($this->pattern, $original)) {
@@ -182,12 +178,10 @@ class Replacer
      * @param string $suffix
      * @param boolean $individual
      */
-    private static function join_array_as_regexp($prefix, &$array, $suffix, $individual = false): string
+    private function join_array_as_regexp($prefix, &$array, $suffix, $individual = false): string
     {
         // remove empty strings
-        $array = array_filter($array, function ($e) {
-            return '' !== $e;
-        });
+        $array = array_filter($array, fn($e) => '' !== $e);
         if (0 === count($array)) {
             return '';
         }
@@ -195,12 +189,11 @@ class Replacer
         if ($individual) {
             $return = '';
             foreach ($array as $item) {
-                $return .= $prefix . self::escape_str($item) . $suffix;
+                $return .= $prefix . $this->escape_str($item) . $suffix;
             }
             return $return;
-        } else {
-            return $prefix . implode('|', self::escape_array($array)) . $suffix;
         }
+        return $prefix . implode('|', $this->escape_array($array)) . $suffix;
     }
 
     /**
@@ -208,11 +201,9 @@ class Replacer
      *
      * @param array $array
      */
-    private static function escape_array($array): array
+    private function escape_array($array): array
     {
-        return array_map(function ($e) {
-            return self::escape_str($e);
-        }, $array);
+        return array_map($this->escape_str(...), $array);
     }
 
     /**
@@ -220,7 +211,7 @@ class Replacer
      *
      * @param string $str
      */
-    private static function escape_str($str): string
+    private function escape_str($str): string
     {
         return preg_quote($str, '/');
     }

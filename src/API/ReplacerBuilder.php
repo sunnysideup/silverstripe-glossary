@@ -12,12 +12,8 @@ class ReplacerBuilder
     use Extensible;
     use Injectable;
     use Configurable;
-    public $tag;
 
-    /**
-     * @var string
-     */
-    private ?string $term;
+    public $tag;
 
     /**
      * @var array
@@ -46,9 +42,11 @@ class ReplacerBuilder
 
     private ?SiteTree $page = null;
 
-    public function __construct($term)
+    /**
+     * @param string $term
+     */
+    public function __construct(private ?string $term)
     {
-        $this->term = $term;
     }
 
     public static function from($term): self

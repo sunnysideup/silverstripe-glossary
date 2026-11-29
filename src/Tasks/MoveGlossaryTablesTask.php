@@ -5,15 +5,19 @@ declare(strict_types=1);
 
 namespace Sunnysideup\Glossary\Tasks;
 
+use Symfony\Component\Console\Input\InputInterface;
+use SilverStripe\PolyExecution\PolyOutput;
+use Symfony\Component\Console\Command\Command;
 use SilverStripe\Dev\BuildTask;
 use SilverStripe\ORM\DB;
 
 class MoveGlossaryTablesTask extends BuildTask
 {
-    protected $title = 'Move Glossary Tables';
-    protected $description = 'Migrates glossary tables from namespaced format to base format.';
+    protected string $title = 'Move Glossary Tables';
 
-    private static string $segment = 'move-glossary-tables';
+    protected static string $description = 'Migrates glossary tables from namespaced format to base format.';
+
+    protected static string $commandName = 'move-glossary-tables';
 
     private static $conversions = [
         'GlossaryPage'          => 'Sunnysideup_Glossary_PageTypes_GlossaryPage',
@@ -21,15 +25,14 @@ class MoveGlossaryTablesTask extends BuildTask
         'GlossaryPage_Versions' => 'Sunnysideup_Glossary_PageTypes_GlossaryPage_Versions',
     ];
 
-    public function run($request)
+    protected function execute(InputInterface $input, PolyOutput $output): int
     {
-
         $tables = $this->config()->get('conversions');
         foreach ($tables as $newTable => $oldTable) {
             $this->migrateTable($oldTable, $newTable);
         }
-
         DB::alteration_message('Done.', 'created');
+        return Command::SUCCESS;
     }
 
     /**
