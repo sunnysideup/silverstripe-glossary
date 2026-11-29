@@ -224,7 +224,7 @@ class Replacer
      */
     private static function escape_str($str): string
     {
-        return preg_quote($str);
+        return preg_quote($str, '/');
     }
 
     /**
