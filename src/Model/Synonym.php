@@ -82,7 +82,7 @@ class Synonym extends DataObject
         return _t(self::class . '.SINGULAR_NAME', 'Synonym');
     }
 
-    public function i18n_plural_name()
+    public function plural_name()
     {
         return _t(self::class . '.PLURAL_NAME', 'Synonyms');
     }

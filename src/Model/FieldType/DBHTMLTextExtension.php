@@ -26,7 +26,7 @@ class DBHTMLTextExtension extends Extension
 
     protected function AnnotateProcess(int $pageID, array $options = [])
     {
-        $html = $this->owner->getValue();
+        $html = $this->getOwner()->getValue();
 
         $oncePerTermPerPage = false;
 

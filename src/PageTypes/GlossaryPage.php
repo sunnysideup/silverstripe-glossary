@@ -10,7 +10,7 @@ use Sunnysideup\Glossary\Model\Term;
 
 class GlossaryPage extends Page
 {
-    private static $description = 'Provides definitions of all Glossary (Annotated) Terms';
+    private static $class_description = 'Provides definitions of all Glossary (Annotated) Terms';
 
     private static $table_name = 'GlossaryPage';
 
@@ -18,7 +18,7 @@ class GlossaryPage extends Page
 
     private static $plural_name = 'Glossary Pages';
 
-    private static $icon = 'sunnysideup/glossary: client/images/icons/treeicons/GlossaryPage.png';
+    private static $cms_icon = 'sunnysideup/glossary: client/images/icons/treeicons/GlossaryPage.png';
 
     private static $defaults = [
         'NoAnnotationOnThisPage' => true,

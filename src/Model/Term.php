@@ -2,6 +2,7 @@
 
 namespace Sunnysideup\Glossary\Model;
 
+use SilverStripe\Forms\FormField;
 use Sunnysideup\Glossary\Admin\CMSAdmin;
 use Page;
 use SilverStripe\Admin\CMSMenu;
@@ -150,7 +151,7 @@ class Term extends DataObject
         return _t(self::class . '.SINGULAR_NAME', 'Glossary Term');
     }
 
-    public function i18n_plural_name()
+    public function plural_name()
     {
         return _t(self::class . '.PLURAL_NAME', 'Glossary Terms');
     }
@@ -454,7 +455,7 @@ class Term extends DataObject
             $arrayOfFieldNameKeys = array_keys($arrayOfFieldNames);
             foreach ($arrayOfFieldNameKeys as $tempField) {
                 $field = $fields->dataFieldByName($tempField);
-                if ($field) {
+                if ($field instanceof FormField) {
                     $fields->replaceField($tempField, $field->performReadonlyTransformation());
                 }
             }

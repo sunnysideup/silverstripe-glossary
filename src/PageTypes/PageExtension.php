@@ -28,9 +28,9 @@ class PageExtension extends Extension
         $fields->addFieldsToTab(
             'Root.Annotation',
             [
-                CheckboxField::create('NoAnnotationOnThisPage', $this->owner->fieldLabel('NoAnnotationOnThisPage')),
-                CheckboxField::create('OneAnnotationPerTerm', $this->owner->fieldLabel('OneAnnotationPerTerm'))
-                    ->setDescription(_t($this->owner->class . '.OneAnnotationPerTerm', 'Only annotate once per term for the whole page.'))
+                CheckboxField::create('NoAnnotationOnThisPage', $this->getOwner()->fieldLabel('NoAnnotationOnThisPage')),
+                CheckboxField::create('OneAnnotationPerTerm', $this->getOwner()->fieldLabel('OneAnnotationPerTerm'))
+                    ->setDescription(_t($this->getOwner()->class . '.OneAnnotationPerTerm', 'Only annotate once per term for the whole page.'))
             ]
         );
     }

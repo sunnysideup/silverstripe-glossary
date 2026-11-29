@@ -15,7 +15,7 @@ class GlossaryPageController extends PageController
         'showterm',
     ];
 
-    public function init()
+    protected function init()
     {
         parent::init();
         Requirements::javascript('sunnysideup/glossary: client/dist/app.js');

@@ -110,14 +110,6 @@ class ReplacerBuilder
 
     public function build(): Replacer
     {
-        return new Replacer(
-            $this->term,
-            $this->dataList,
-            $this->synonymList,
-            $this->ignoreBeforeList,
-            $this->ignoreAfterList,
-            $this->isCaseSensitive,
-            $this->page
-        );
+        return Replacer::create($this->term, $this->dataList, $this->synonymList, $this->ignoreBeforeList, $this->ignoreAfterList, $this->isCaseSensitive, $this->page);
     }
 }
