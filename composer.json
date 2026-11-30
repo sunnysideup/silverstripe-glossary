@@ -13,8 +13,7 @@
     "Explanations"
   ],
   "require": {
-    "php": "^8.3",
-    "silverstripe/framework": "^6",
+    "silverstripe/framework": "^6.3.10",
     "silverstripe/cms": "^6.0",
     "wa72/htmlpagedom": "^3.0"
   },
